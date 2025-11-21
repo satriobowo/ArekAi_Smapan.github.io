@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SMAN 1 PAITON - INFAQ DIGITAL (Simulasi Admin)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        /* Gaya CSS Dasar (Disesuaikan untuk Memastikan Scroll Internal) */
+        :root{
+            --primary-accent: #ffffff; 
+            --secondary-accent: #ff4081; 
+            --nav-bg: #448aff; 
+            --nav-text: #ffffff; 
+            --join-bg: var(--secondary-accent);
+            --error-color: #f87171; /* Warna merah muda untuk error */
+            --form-bg: #1a0033;
+            --input-bg: #0d001a;
+            --input-border: #5a00a8;
+        }
+        *{box-sizing:border-box}
+        /* Menggunakan 100% tinggi viewport agar aplikasi tidak memicu scroll browser */
+        html,body{height:100%;margin:0;font-family:Poppins,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial; overflow: hidden;} 
+        body{
+            background: linear-gradient(180deg, #000000 0%, #4e008d 35%, #000000 100%);
+            display:flex;align-items:center;justify-content:center;padding:2rem;
+            height: 100vh; 
+        }
+        .container{
+            width:100%;max-width:1200px;
+            height: 100%;
+            max-height: calc(100vh - 4rem); 
+            background:linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));border-radius:18px;overflow:hidden;box-shadow:0 20px 50px rgba(50,40,80,0.25);
+            display: flex;
+            flex-direction: column; 
+        }
+        header{
+            padding:22px 36px;display:flex;align-items:center;justify-content:space-between;color:rgb(255, 255, 255);background:transparent;
+            flex-shrink: 0; 
+        }
+        .logo{font-weight:800;letter-spacing:2px; color: var(--primary-accent); cursor: pointer;}
+        .nav{display:flex;gap:20px;align-items:center}
+        .nav a{color:var(--primary-accent);text-decoration:none;font-weight:500; cursor: pointer; padding: 8px 12px; border-radius: 8px; transition: background-color 0.2s;}
+        .nav a:hover{background-color: rgba(255, 255, 255, 0.1);}
+        
+        .nav-button {
+            background-color: transparent;
+            color: var(--nav-text) !important; 
+        }
+        .nav-join {
+            background: var(--join-bg);
+            color: var(--primary-accent) !important; 
+            padding: 8px 12px;
+        }
+        .nav a.active {
+            background-color: var(--nav-bg);
+        }
+
+        .hero{
+            position:relative;
+            flex-grow: 1; 
+            display:flex;
+            align-items: flex-start; 
+            justify-content:center; 
+            padding: 20px 3rem; 
+            background-image: radial-gradient(ellipse at 20% 40%, rgba(243, 234, 234, 0.08), transparent 10%), radial-gradient(ellipse at 80% 60%, rgba(0,0,0,0.03), transparent 10%);
+            overflow-y: hidden; 
+            padding-top: 20px; 
+            padding-bottom: 20px;
+        }
+        .scene{position:absolute;inset:0;}
+        
+        /* Konten Utama (Beranda) */
+        #main-content {
+            z-index: 10; 
+            width: 100%;
+            height: 100%; 
+            padding: 0; 
+            color: var(--primary-accent);
+            flex-grow: 1; 
+            max-width: 100%;
+        }
+
+        /* Gaya Khusus Beranda (Re-Centering hanya untuk Home View) */
+        #home-view {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            transform: translateY(-50px); 
+        }
+        .title{
+            font-size:84px;line-height:0.9;margin:0;font-weight:800;text-transform:uppercase;letter-spacing:6px;
+            color: transparent; 
+            -webkit-text-stroke: 2px var(--primary-accent); 
+            text-shadow:0 8px 30px var(--primary-accent); 
+        }
+        .subtitle{
+            margin-top:12px;
+            color:var(--primary-accent); 
+            font-weight:700;
+            font-size: 24px; 
+            letter-spacing: 1px;
+        }
+        .btn{
+            display:inline-block;margin-top:22px;padding:12px 22px;border-radius:10px;
+            background:linear-gradient(90deg,var(--primary-accent) 0%, #37d7ff 100%);
+            color:#000000; 
+            font-weight:700;cursor:pointer;border:none;box-shadow:0 8px 18px rgba(245, 241, 244, 0.14)
+        }
+
+        /* Gaya Khusus Saldo & Kontak */
+        .content-box {
+            background: rgba(26, 0, 51, 0.8);
+            border-radius: 12px;
+            padding: 25px;
+            text-align: left;
+            width: 100%; 
+            max-width: 800px; 
+            margin: 0 auto; 
+            color: var(--primary-accent);
+            display: flex;
+            flex-direction: column;
+            height: 100%; 
+            overflow-y: auto; 
+            padding-bottom: 50px; 
+        }
+        
+        #transaction-history-container {
+              flex-grow: 1; 
+              min-height: 200px; 
+              overflow-y: visible; 
+              padding: 10px; 
+              border: 1px solid rgba(255, 255, 255, 0.1); 
+              border-radius: 8px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .stat-item:last-child {
+            border-bottom: none;
+            font-weight: 700;
+            color: var(--secondary-accent);
+            font-size: 1.2rem;
+        }
+        
+        /* Gaya Khusus Laporan Kelas */
+        #class-income-summary .stat-item {
+            padding: 8px 0;
+            font-size: 0.95rem;
+            color: var(--primary-accent);
+        }
+        
+        /* Gaya Form Admin */
+        .admin-form label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--primary-accent);
+        }
+        .admin-form input, .admin-form select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            border: 1px solid var(--input-border);
+            background-color: var(--input-bg);
+            color: var(--primary-accent);
+        }
+        .admin-btn {
+            background-color: #4e008d;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .admin-btn:hover:not(:disabled) {
+            background-color: #3b006c;
+        }
+        .admin-btn:disabled {
+            background-color: #2a2a2a;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        /* ===================================
+            Gaya Modal Login
+            =================================== */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.85); display: none; 
+            justify-content: center; align-items: center; z-index: 1000;
+            opacity: 0; transition: opacity 0.3s ease;
+        }
+        .modal-overlay.active { display: flex; opacity: 1; }
+        .modal-content {
+            background: linear-gradient(135deg, #1f013d, #0d001a); 
+            padding: 40px; 
+            border-radius: 18px;
+            width: 90%; 
+            max-width: 400px; 
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(255, 255, 255, 0.1); 
+            color: var(--primary-accent); 
+            position: relative;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+        .modal-content h3 {
+            text-align: center;
+            color: var(--secondary-accent);
+            margin-bottom: 30px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        .modal-content input {
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid #3b006c;
+            background-color: #05000c; 
+            color: var(--primary-accent);
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .modal-content input:focus {
+            border-color: #ff4081;
+            box-shadow: 0 0 0 2px rgba(255, 64, 129, 0.2);
+            outline: none;
+        }
+        .modal-btn {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: background-color 0.3s;
+        }
+        .modal-submit {
+            background: linear-gradient(90deg, #ff4081, #d6004b);
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 64, 129, 0.4);
+            margin-top: 10px;
+        }
+        .modal-submit:hover {
+            background: linear-gradient(90deg, #d6004b, #ff4081);
+        }
+        #loginError { 
+            color: var(--error-color); 
+            margin-top: 15px; 
+            text-align: center; 
+            font-weight: 600;
+            padding: 5px;
+            border-radius: 5px;
+        }
+        
+        /* Tambahan: Gaya untuk indikator error database */
+        .db-error-message {
+            /* Dihilangkan sesuai permintaan user */
+            display: none !important; 
+        }
+        
+        /* Responsive */
+        @media (max-width:900px){
+            .hero { padding: 20px 1rem; }
+            .content-box { max-height: 90vh; } 
+            .title{font-size:56px; -webkit-text-stroke: 1.5px var(--primary-accent);} 
+            .subtitle{font-size: 20px;}
+        }
+        @media (max-width:520px){
+            .title{font-size:40px}
+            .subtitle{font-size: 16px;}
+            header{padding:14px}
+            .nav{display:none}
+        }
+    </style>
+</head>
+<body onload="initApp()">
+    <div class="container">
+        
+        <header>
+            <div class="logo" onclick="switchView('home')">SMAPAN INFAQ</div>
+            <nav class="nav">
+                <a id="nav-home" class="nav-button active" onclick="switchView('home')">BERANDA</a>
+                <a id="nav-contact" class="nav-button" onclick="switchView('contact')">KONTAK</a>
+                <a id="nav-balance" class="nav-button" onclick="switchView('balance')">SALDO</a>
+                <a id="nav-admin-btn" class="nav-join" onclick="toggleAdminAccess()">LOGIN ADMIN</a>
+            </nav>
+        </header>
+
+        <section class="hero">
+            <svg class="scene" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="g1" x1="0" x2="0" y1="0" y2="1">
+                        <stop offset="0%" stop-color="#ffdfe9" />
+                        <stop offset="100%" stop-color="#bfa6ff" />
+                    </linearGradient>
+                </defs>
+                <path d="M0 400 C200 250 400 250 600 380 C800 510 1000 380 1400 410 L1600 410 L1600 700 L0 700 Z" fill="#e9d3ff" opacity="0.9"/>
+                <path d="M0 430 C240 300 480 300 740 430 C1000 560 1200 430 1600 440 L1600 700 L0 700 Z" fill="#d8c6ff" opacity="0.9"/>
+                <ellipse cx="800" cy="520" rx="820" ry="130" fill="#f3e7ff" opacity="0.18"/>
+                <g transform="translate(220,170) scale(0.9)">
+                    <rect x="0" y="160" width="220" height="70" rx="8" fill="#2b1b34" opacity="0.95"/>
+                    <path d="M-10 160 L110 90 L230 160 Z" fill="#1f1630"/>
+                    <rect x="90" y="90" width="40" height="70" rx="6" fill="#3d2746"/>
+                    <rect x="60" y="60" width="100" height="20" rx="10" fill="#2b1b34"/>
+                </g>
+                <path d="M700 500 q80 -70 160 0" stroke="#7a4b6e" stroke-width="12" fill="none" stroke-linecap="round"/>
+                <path d="M660 520 q120 -100 240 0" stroke="#7a4b6e" stroke-width="8" fill="none" stroke-linecap="round"/>
+                <rect x="1120" y="360" width="24" height="40" rx="6" fill="#fff2e6" opacity="0.9"/>
+                <g transform="translate(680,520) scale(0.9)">
+                    <path d="M-40 0 q20 -30 60 -10 q-20 -12 -40 14 Z" fill="#ffffff" opacity="0.95"/>
+                </g>
+            </svg> 
+            
+            <div id="main-content">
+                
+                <div id="home-view" class="content"> 
+                    <h1 class="title">SMAN 1 PAITON</h1>
+                    <div class="subtitle">KOLAM AMAL JARIYAH SEKOLAH</div>
+                    <button class="btn" onclick="switchView('balance')">Lihat Saldo Infaq Sekarang</button>
+                </div>
+
+                <div id="contact-view" class="content-box" style="display: none;">
+                    <h2 style="color: var(--nav-bg); text-align: center; margin-bottom: 20px;">Kontak Admin Infaq Sekolah</h2>
+                    <p style="text-align: center; margin-bottom: 20px;">Silakan hubungi salah satu nomor di bawah ini untuk pertanyaan atau konfirmasi infaq.</p>
+                    <div class="stat-item">
+                        <span>Admin Keuangan 1 (Bpk. Ahmad)</span>
+                        <a href="https://wa.me/6281234567890" target="_blank" style="color: var(--secondary-accent);">+62 812-3456-7890</a>
+                    </div>
+                    <div class="stat-item">
+                        <span>Admin Keuangan 2 (Ibu Budi)</span>
+                        <a href="https://wa.me/62850987654321" target="_blank" style="color: var(--secondary-accent);">+62 850-9876-54321</a>
+                    </div>
+                </div>
+
+                <div id="balance-view" class="content-box" style="display: none;">
+                    <h2 style="color: var(--nav-bg); text-align: center; margin-bottom: 20px;">Laporan Dana Infaq Sekolah</h2>
+                    
+                    <div id="db-error-display" class="db-error-message" style="display:none;"></div> 
+
+                    <div style="background: rgba(255, 255, 255, 0.05); padding: 15px; border-radius: 10px; margin-bottom: 25px; flex-shrink: 0;">
+                        <h3 style="color: white; margin-top: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 10px;">Ringkasan Total Dana</h3>
+                        <div class="stat-item">
+                            <span>Total Pemasukan (Donasi)</span>
+                            <span id="total-income">Memuat...</span>
+                        </div>
+                        <div class="stat-item">
+                            <span>Total Pengeluaran (Program)</span>
+                            <span id="total-expense">Memuat...</span>
+                        </div>
+                        <div class="stat-item" style="border-top: 1px solid rgba(255, 255, 255, 0.2); padding-top: 10px;">
+                            <span>Sisa Saldo Infaq</span>
+                            <span id="remaining-balance">Memuat...</span>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(255, 255, 255, 0.05); padding: 15px; border-radius: 10px; margin-bottom: 25px; flex-shrink: 0;">
+                        <h3 style="color: white; margin-top: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 10px;">Laporan Pemasukan Infaq Per Kelas (Total)</h3>
+                        <div id="class-income-summary">
+                            <p style="text-align: center; color: rgba(255, 255, 255, 0.5); padding: 10px;">Memuat data kelas...</p>
+                        </div>
+                    </div>
+                    
+                    <h3 style="color: white; margin-bottom: 15px; text-align: center; flex-shrink: 0;">Riwayat Pemasukan & Pengeluaran</h3>
+                    <div id="transaction-history-container">
+                        <div id="transaction-history" style="font-size: 0.9rem;">
+                            <p style="text-align: center; color: rgba(255, 255, 255, 0.5); padding: 10px;">Memuat riwayat transaksi...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="admin-view" class="content-box" style="display: none;">
+                    <h2 style="color: var(--secondary-accent); text-align: center; margin-bottom: 20px;">Panel Administrasi Infaq</h2>
+                    <p id="admin-status" style="text-align: center; margin-bottom: 20px; color: #37d7ff; font-weight: 700;">
+                        Anda berhasil masuk sebagai Admin.
+                    </p>
+                    <form id="transactionForm" class="admin-form">
+                        <label for="transType">Jenis Transaksi</label>
+                        <select id="transType" required onchange="toggleClassSelector()">
+                            <option value="income">Pemasukan (Infaq/Donasi)</option>
+                            <option value="expense">Pengeluaran (Program/Kegiatan)</option>
+                        </select>
+                        
+                        <div id="classSelectorContainer" style="display: block;">
+                            <label for="classId">Asal Kelas (Wajib untuk Pemasukan)</label>
+                            <select id="classId" required>
+                                </select>
+                        </div>
+
+                        <label for="transAmount">Jumlah Dana (Rp)</label>
+                        <input type="number" id="transAmount" required min="1000" placeholder="Contoh: 50000">
+
+                        <label for="transDesc">Keterangan</label>
+                        <input type="text" id="transDesc" required placeholder="Contoh: Infaq kelas X-A / Pembelian Alat Kebersihan">
+
+                        <button type="submit" class="admin-btn" id="submitTransBtn" style="width: 100%; margin-top: 10px;">Simpan Transaksi</button>
+                    </form>
+                    <p id="transMessage" style="text-align: center; margin-top: 15px; font-weight: 600; color: #37d7ff; display: none;">Transaksi berhasil dicatat!</p>
+                    <p id="transError" style="text-align: center; margin-top: 5px; font-weight: 600; color: var(--error-color); display: none;">Error: Gagal memproses transaksi.</p>
+                    <button class="admin-btn" style="background-color: #6c757d; margin-top: 20px;" onclick="logOutAdmin()">Logout Admin</button>
+                </div>
+
+            </div>
+
+            </section>
+    </div>
+
+    <div id="adminLoginModal" class="modal-overlay" onclick="closeModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <h3>Login Administrator</h3>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="inputUsername">Username</label>
+                    <input type="text" id="inputUsername" required placeholder="Masukkan Username Admin">
+                </div>
+                <div class="form-group">
+                    <label for="inputPassword">Password</label>
+                    <input type="password" id="inputPassword" required placeholder="Masukkan Password">
+                </div>
+                <p id="loginError" style="display: none;">Username atau Password salah.</p>
+                <div class="modal-footer">
+                    <button type="submit" class="modal-btn modal-submit">Login</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Global App State variables
+        let isAdmin = false; 
+        let currentView = 'home'; 
+
+        // --- KONFIGURASI ADMIN SANGAT TIDAK AMAN (HANYA UNTUK SIMULASI) ---
+        const ADMIN_USERNAME = 'admin'; 
+        const ADMIN_PASSWORD = 'admin123'; 
+
+        // --- DAFTAR 30 KELAS ---
+        const CLASS_LIST = [
+            'X-1', 'X-2', 'X-3', 'X-4', 'X-5', 'X-6', 'X-7', 'X-8', 'X-9', 'X-10',
+            'XI IPA 1', 'XI IPA 2', 'XI IPA 3', 'XI IPA 4', 'XI IPS 1', 'XI IPS 2', 'XI IPS 3', 'XI IPS 4', 'XI Bahasa 1', 'XI Bahasa 2',
+            'XII IPA 1', 'XII IPA 2', 'XII IPA 3', 'XII IPA 4', 'XII IPS 1', 'XII IPS 2', 'XII IPS 3', 'XII IPS 4', 'XII Bahasa 1', 'XII Bahasa 2'
+        ];
+        
+        // --- DATA SIMULASI GLOBAL YANG AKAN DIMANIPULASI ---
+        let appData = {
+            totalIncome: 12500000,
+            totalExpense: 3500000,
+            transactions: [
+                { type: 'income', amount: 500000, description: 'Sumbangan Awal', classId: 'X-1', date: new Date('2024-10-01T10:00:00') },
+                { type: 'expense', amount: 1500000, description: 'Pembelian Alat Olahraga', classId: null, date: new Date('2024-10-05T12:30:00') },
+                { type: 'income', amount: 150000, description: 'Infaq Rutin', classId: 'XI IPS 1', date: new Date('2024-10-10T14:45:00') },
+                { type: 'income', amount: 200000, description: 'Infaq Rutin', classId: 'X-5', date: new Date('2024-10-11T09:15:00') },
+                { type: 'income', amount: 350000, description: 'Donasi Wali Murid', classId: 'XII IPA 1', date: new Date('2024-11-01T10:00:00') },
+                { type: 'expense', amount: 500000, description: 'Perbaikan Pagar Sekolah', classId: null, date: new Date('2024-11-05T12:30:00') },
+                { type: 'income', amount: 180000, description: 'Infaq Bulanan', classId: 'X-2', date: new Date('2024-11-10T14:45:00') },
+                { type: 'income', amount: 100000, description: 'Infaq Jumat', classId: 'X-5', date: new Date('2024-11-15T09:15:00') },
+                { type: 'expense', amount: 1000000, description: 'Penyediaan Sarana Ibadah', classId: null, date: new Date('2024-11-17T11:00:00') },
+            ],
+            // Catatan: classTotals ini akan diperbarui oleh fungsi recalculateClassTotals()
+            classTotals: {} 
+        };
+
+
+        // DOM Elements
+        const modal = document.getElementById('adminLoginModal');
+        const loginForm = document.getElementById('loginForm');
+        const loginError = document.getElementById('loginError');
+        const adminBtn = document.getElementById('nav-admin-btn');
+        const transactionForm = document.getElementById('transactionForm');
+        const transMessage = document.getElementById('transMessage');
+        const transError = document.getElementById('transError'); 
+        const transactionHistory = document.getElementById('transaction-history'); 
+        const classIncomeSummary = document.getElementById('class-income-summary'); 
+        const totalIncomeSpan = document.getElementById('total-income');
+        const totalExpenseSpan = document.getElementById('total-expense');
+        const remainingBalanceSpan = document.getElementById('remaining-balance');
+        const classSelectorContainer = document.getElementById('classSelectorContainer');
+        const classIdSelect = document.getElementById('classId');
+
+
+        // ===================================
+        // 1. UTILITIES & HELPER FUNCTIONS
+        // ===================================
+
+        function formatRupiah(number) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(number);
+        }
+
+        function recalculateClassTotals() {
+            const totals = CLASS_LIST.reduce((acc, className) => ({...acc, [className]: 0}), {});
+            
+            appData.transactions.forEach(trans => {
+                if (trans.type === 'income' && trans.classId && totals.hasOwnProperty(trans.classId)) {
+                    totals[trans.classId] += trans.amount;
+                }
+            });
+            appData.classTotals = totals;
+        }
+
+        // ===================================
+        // 2. APLIKASI INITIALIZATION & DATA LOAD
+        // ===================================
+
+        window.initApp = function() {
+            recalculateClassTotals(); // Hitung ulang total awal
+            populateClassDropdown();
+            loadData();
+            
+            // Event Listeners
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                checkLogin();
+            });
+            transactionForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                handleTransactionSubmit();
+            });
+        }
+
+        function displayBalanceLoading(isLoading) {
+            const loadingText = isLoading ? 'Memuat...' : formatRupiah(0);
+            totalIncomeSpan.textContent = loadingText;
+            totalExpenseSpan.textContent = loadingText;
+            remainingBalanceSpan.textContent = loadingText;
+            classIncomeSummary.innerHTML = isLoading ? '<p style="text-align: center; color: rgba(255, 255, 255, 0.5); padding: 10px;">Memuat data kelas...</p>' : '';
+            transactionHistory.innerHTML = isLoading ? '<p style="text-align: center; color: rgba(255, 255, 255, 0.5); padding: 10px;">Memuat riwayat transaksi...</p>' : '';
+        }
+
+        window.loadData = function() {
+            displayBalanceLoading(true);
+            
+            // --- SIMULASI LOADING DARI SERVER ---
+            setTimeout(() => {
+                // Pastikan total dihitung ulang sebelum ditampilkan
+                let currentTotalIncome = appData.transactions
+                    .filter(t => t.type === 'income')
+                    .reduce((sum, t) => sum + t.amount, 0);
+                let currentTotalExpense = appData.transactions
+                    .filter(t => t.type === 'expense')
+                    .reduce((sum, t) => sum + t.amount, 0);
+                
+                appData.totalIncome = currentTotalIncome;
+                appData.totalExpense = currentTotalExpense;
+
+                updateDisplay(appData); 
+                displayBalanceLoading(false);
+            }, 500); // Simulasi loading 0.5 detik
+        }
+        
+        function updateDisplay(data) {
+            recalculateClassTotals(); // Recalculate class totals every time data is updated
+
+            let totalIncome = data.totalIncome || 0;
+            let totalExpense = data.totalExpense || 0;
+            let transactions = data.transactions || [];
+            let classIncomeTotals = data.classTotals || {};
+
+            // Urutkan transaksi berdasarkan tanggal (terbaru dulu)
+            transactions.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+            let historyHtml = '';
+            if (transactions.length === 0) {
+                 historyHtml = '<p style="text-align: center; color: rgba(255, 255, 255, 0.5); padding: 10px;">Belum ada riwayat transaksi.</p>';
+            } else {
+                 transactions.forEach(trans => {
+                     const transDate = new Date(trans.date);
+                     const dateString = transDate.toLocaleDateString('id-ID', {
+                         day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+                     });
+                     
+                     const color = trans.type === 'income' ? '#37d7ff' : '#ff79c6';
+                     const icon = trans.type === 'income' ? '⬆️' : '⬇️';
+                     
+                     const description = trans.type === 'income' && trans.classId 
+                         ? `Infaq dari Kelas ${trans.classId}: ${trans.description || 'Tanpa Keterangan'}` 
+                         : trans.description || 'Tanpa Keterangan';
+
+                     historyHtml += `
+                         <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px dashed rgba(255, 255, 255, 0.1);">
+                             <div style="display: flex; gap: 10px; align-items: center;">
+                                 <span style="font-size: 1.2rem;">${icon}</span>
+                                 <div>
+                                     <strong style="color: ${color};">${description}</strong>
+                                     <div style="font-size: 0.75rem; color: rgba(255, 255, 255, 0.6);">${dateString}</div>
+                                 </div>
+                             </div>
+                             <span style="color: ${color}; font-weight: 700; flex-shrink: 0; margin-left: 10px;">
+                                 ${trans.type === 'income' ? '+' : '-'} ${formatRupiah(trans.amount)}
+                             </span>
+                         </div>
+                     `;
+                 });
+            }
+
+            const balance = totalIncome - totalExpense;
+
+            // --- Update DOM Total Dana ---
+            totalIncomeSpan.textContent = formatRupiah(totalIncome);
+            totalExpenseSpan.textContent = formatRupiah(totalExpense);
+            remainingBalanceSpan.textContent = formatRupiah(balance);
+
+            // --- Update DOM Riwayat Transaksi ---
+            transactionHistory.innerHTML = historyHtml;
+
+            // --- Update DOM Ringkasan Kelas ---
+            updateClassSummary(classIncomeTotals);
+        }
+
+        window.updateClassSummary = function(totals) {
+            let classSummaryHtml = '';
+            
+            // Buat array dari totals dan filter yang tidak nol
+            const relevantClasses = Object.entries(totals)
+                .filter(([, amount]) => amount > 0)
+                .sort(([, a], [, b]) => b - a); // Urutkan berdasarkan total (descending)
+
+            if (relevantClasses.length === 0) {
+                 classSummaryHtml = '<p style="text-align: center; color: rgba(255, 255, 255, 0.5); padding: 10px;">Belum ada data pemasukan per kelas.</p>';
+            } else {
+                 relevantClasses.forEach(([className, amount]) => {
+                     classSummaryHtml += `
+                         <div class="stat-item">
+                             <span>${className}</span>
+                             <span>${formatRupiah(amount)}</span>
+                         </div>
+                     `;
+                 });
+            }
+            
+            classIncomeSummary.innerHTML = classSummaryHtml;
+        }
+
+        function populateClassDropdown() {
+            classIdSelect.innerHTML = '<option value="" disabled selected>Pilih Kelas</option>';
+            CLASS_LIST.forEach(className => {
+                const option = document.createElement('option');
+                option.value = className;
+                option.textContent = className;
+                classIdSelect.appendChild(option);
+            });
+        }
+
+        window.toggleClassSelector = function() {
+            const transType = document.getElementById('transType').value;
+            if (transType === 'income') {
+                classSelectorContainer.style.display = 'block';
+                classIdSelect.setAttribute('required', 'required');
+            } else {
+                classSelectorContainer.style.display = 'none';
+                classIdSelect.removeAttribute('required');
+            }
+        }
+
+        // ===================================
+        // 3. NAVIGASI DAN MODAL
+        // ===================================
+
+        window.switchView = function(viewName) {
+            currentView = viewName;
+            
+            // Sembunyikan semua views
+            document.getElementById('home-view').style.display = 'none';
+            document.getElementById('contact-view').style.display = 'none';
+            document.getElementById('balance-view').style.display = 'none';
+            document.getElementById('admin-view').style.display = 'none';
+
+            // Tampilkan view yang dipilih
+            document.getElementById(`${viewName}-view`).style.display = viewName === 'home' ? 'flex' : 'block';
+
+            // Update status tombol navigasi
+            document.querySelectorAll('.nav a').forEach(a => a.classList.remove('active'));
+            const activeNav = document.getElementById(`nav-${viewName === 'admin' ? 'admin-btn' : viewName}`);
+            if (activeNav && viewName !== 'admin') {
+                activeNav.classList.add('active');
+            } else if (viewName === 'admin' && isAdmin) {
+                 // Tidak perlu menambahkan 'active' pada tombol admin-btn karena sudah punya class 'nav-join'
+            } else {
+                 document.getElementById('nav-home').classList.add('active'); // Fallback ke home
+            }
+        }
+
+        window.openModal = function() {
+            modal.classList.add('active');
+            loginError.style.display = 'none';
+        }
+
+        window.closeModal = function() {
+            modal.classList.remove('active');
+            document.getElementById('loginForm').reset();
+        }
+
+        window.toggleAdminAccess = function() {
+            if (isAdmin) {
+                logOutAdmin();
+            } else {
+                openModal();
+            }
+        }
+
+        // ===================================
+        // 4. LOGIKA LOGIN ADMIN
+        // ===================================
+
+        function checkLogin() {
+            const username = document.getElementById('inputUsername').value;
+            const password = document.getElementById('inputPassword').value;
+
+            // --- SIMULASI OTENTIKASI ---
+            if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+                isAdmin = true;
+                closeModal();
+                adminBtn.textContent = 'LOGOUT ADMIN';
+                transError.style.display = 'none'; // Sembunyikan pesan error transaksi
+                switchView('admin'); // Pindah ke tampilan Admin
+            } else {
+                loginError.textContent = 'Username atau Password salah.';
+                loginError.style.display = 'block';
+            }
+        }
+        
+        window.logOutAdmin = function() {
+            isAdmin = false;
+            adminBtn.textContent = 'LOGIN ADMIN';
+            switchView('home');
+        }
+
+
+        // ===================================
+        // 5. LOGIKA TRANSAKSI ADMIN
+        // ===================================
+
+        function handleTransactionSubmit() {
+            const transType = document.getElementById('transType').value;
+            const classId = document.getElementById('classId').value;
+            const amount = parseInt(document.getElementById('transAmount').value);
+            const description = document.getElementById('transDesc').value.trim();
+
+            if (!isAdmin || isNaN(amount) || amount < 1000 || description === '') {
+                transError.textContent = 'Input tidak valid atau Anda tidak terdaftar sebagai Admin.';
+                transError.style.display = 'block';
+                return;
+            }
+            
+            // Validasi khusus untuk Pemasukan
+            if (transType === 'income' && (classId === '' || !CLASS_LIST.includes(classId))) {
+                transError.textContent = 'Pemasukan harus memilih Asal Kelas yang valid.';
+                transError.style.display = 'block';
+                return;
+            }
+            
+            // Objek Transaksi Baru
+            const newTransaction = {
+                type: transType,
+                amount: amount,
+                description: description,
+                classId: transType === 'income' ? classId : null, // classId hanya relevan untuk pemasukan
+                date: new Date()
+            };
+            
+            // 1. Perbarui Data Global (appData)
+            appData.transactions.push(newTransaction);
+
+            if (transType === 'income') {
+                appData.totalIncome += amount;
+            } else if (transType === 'expense') {
+                appData.totalExpense += amount;
+            }
+
+            // 2. Tampilkan pesan sukses
+            transMessage.textContent = `Transaksi ${transType === 'income' ? 'Pemasukan' : 'Pengeluaran'} sebesar ${formatRupiah(amount)} berhasil dicatat.`;
+            transMessage.style.display = 'block';
+            transError.style.display = 'none'; 
+
+            // 3. Reset form
+            transactionForm.reset();
+            populateClassDropdown(); // Set ulang dropdown kelas ke default
+            toggleClassSelector(); // Sembunyikan class selector jika reset ke expense (default option)
+            
+            // 4. Perbarui tampilan saldo secara global
+            updateDisplay(appData);
+
+            // Sembunyikan pesan sukses setelah beberapa saat
+            setTimeout(() => {
+                transMessage.style.display = 'none';
+            }, 5000);
+        }
+        
+    </script>
+</body>
+</html>
